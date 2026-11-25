@@ -235,7 +235,7 @@ wheels = [
 
 [[package]]
 name = "django-utils"
-version = "26.11.17"
+version = "26.11.25"
 source = { editable = "." }
 dependencies = [
     { name = "django" },
