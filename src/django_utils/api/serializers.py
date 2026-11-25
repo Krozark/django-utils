@@ -86,7 +86,7 @@ class CreatedByMixinSerializer(RequestUserSerializerMixin, serializers.ModelSeri
 
     created_at = serializers.DateTimeField(read_only=True)
     updated_at = serializers.DateTimeField(read_only=True)
-    created_by = serializers.PrimaryKeyRelatedField(read_only=True, source="created_by.username")
+    created_by = serializers.CharField(read_only=True, source="created_by.username")
     created_at_display = serializers.SerializerMethodField(help_text="Human-readable creation date")
 
     class Meta:

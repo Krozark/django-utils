@@ -67,6 +67,14 @@ class CreatedByAndUUIDMixinSerializerTests(TestCase):
         self.assertEqual(data["created_by"], "john")
         self.assertEqual(data["created_at_display"], item.get_created_at_display())
 
+    def test_the_owner_is_the_username_never_the_key_of_the_database(self):
+        """``created_by`` is a read-only text (the username): a relation field would suggest the key of the user."""
+        field = OwnedUUIDItemSerializer(context=self.context).fields["created_by"]
+
+        self.assertIsInstance(field, serializers.CharField)
+        self.assertTrue(field.read_only)
+        self.assertEqual(field.source, "created_by.username")
+
     def test_ownership_and_id_are_read_only(self):
         serializer = OwnedUUIDItemSerializer(data={"created_by": "x", "id": "x"}, context=self.context)
         serializer.is_valid(raise_exception=True)

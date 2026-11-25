@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `CreatedByMixinSerializer.created_by` is a read-only `CharField` (it always served the username): it was declared as
+  a `PrimaryKeyRelatedField`, which suggests that the key of the database is served. Contract tests that declare its
+  class must say `serializers.CharField`.
 - Add the fluid forms (`{% load django_utils_forms %}`): `{% render_fluid_form form grid_columns=2 %}` renders a whole
   form, `{% fluid_form_field field %}` and `{% star_rating_field %}` one field. The templates are under
   `django_utils/forms/` (overridable), the style is provided by the project. A form lists in `fluid_full_width` the
