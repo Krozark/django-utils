@@ -16,6 +16,7 @@ __all__ = [
     "AutoVersionFieldMixin",
     "IsPublicFilteredManager",
     "IsPublicMixin",
+    "TimeStampedMixin",
     "CreatedByMixin",
     "SoftDeletionMixin",
     "StorageSizeMixin",
@@ -77,15 +78,9 @@ class IsPublicMixin(models.Model):
         abstract = True
 
 
-class CreatedByMixin(models.Model):
-    """Mixin to track who created an object and when."""
+class TimeStampedMixin(models.Model):
+    """Mixin to track when an object was created and last modified."""
 
-    created_by = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
-        related_name="%(app_label)s_%(class)s_created",
-        verbose_name=_("Created by"),
-    )
     created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created at"))
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
@@ -96,16 +91,30 @@ class CreatedByMixin(models.Model):
         abstract = True
         ordering = ["-created_at"]
 
+    def get_created_at_display(self):
+        """Return the creation date, in the current time zone and language."""
+        created_at = timezone.localtime(self.created_at) if timezone.is_aware(self.created_at) else self.created_at
+        return date_format(created_at, self.created_at_display_format)
+
+
+class CreatedByMixin(TimeStampedMixin):
+    """Mixin to track who created an object, and when (see ``TimeStampedMixin``)."""
+
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="%(app_label)s_%(class)s_created",
+        verbose_name=_("Created by"),
+    )
+
+    class Meta(TimeStampedMixin.Meta):
+        abstract = True
+
     @classmethod
     def get_or_create_for_user(cls, user):
         """Get or create an instance for the given user."""
         obj, _created = cls._default_manager.get_or_create(created_by=user)
         return obj
-
-    def get_created_at_display(self):
-        """Return the creation date, in the current time zone and language."""
-        created_at = timezone.localtime(self.created_at) if timezone.is_aware(self.created_at) else self.created_at
-        return date_format(created_at, self.created_at_display_format)
 
 
 class SoftDeletionMixin(models.Model):

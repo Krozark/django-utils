@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add `TimeStampedMixin` (`created_at`, `updated_at`, `get_created_at_display()`, newest first by default).
+  `CreatedByMixin` now inherits it: same fields and methods, but `created_by` is now declared after the two dates (no migration is
+  generated: only the order of the fields changes, e.g. in the admin).
 - `CreatedByMixinSerializer.created_by` is a read-only `CharField` (it always served the username): it was declared as
   a `PrimaryKeyRelatedField`, which suggests that the key of the database is served. Contract tests that declare its
   class must say `serializers.CharField`.

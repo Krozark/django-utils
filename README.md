@@ -39,7 +39,7 @@ Compatible with Django 5.2+ and 6.x, Python 3.12+.
 
 ```
 src/django_utils/
-├── models/          # mixins.py (UUID, created by, public, version, storage, soft deletion, registry,
+├── models/          # mixins.py (UUID, dates, created by, public, version, storage, soft deletion, registry,
 │                    #            permission cache) and subscription.py (AbstractSubscriptionPlan)
 ├── admin.py         # admin mixins
 ├── forms/fields.py  # FileSizeField
@@ -62,7 +62,8 @@ src/django_utils/
 | Name | Purpose |
 |---|---|
 | `UUIDMixin` | `uuid` field (not the primary key) |
-| `CreatedByMixin` | `created_by` FK to the user model + `created_at` / `updated_at` |
+| `TimeStampedMixin` | `created_at` / `updated_at`, newest first by default, `get_created_at_display()` |
+| `CreatedByMixin` | `TimeStampedMixin` + `created_by` FK to the user model |
 | `IsPublicMixin` | `is_public` flag + `manager_public` manager |
 | `VersionFieldMixin` / `AutoVersionFieldMixin` | `version` counter, auto-incremented when a field changes |
 | `StorageSizeMixin` | `storage_size` in bytes, refreshed on each save through `update_size()` |

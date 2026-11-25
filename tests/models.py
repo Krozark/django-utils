@@ -15,6 +15,7 @@ from django_utils.models import (
     IsPublicMixin,
     SoftDeletionMixin,
     StorageSizeMixin,
+    TimeStampedMixin,
     UUIDMixin,
 )
 
@@ -24,6 +25,10 @@ class VersionedItem(AutoVersionFieldMixin):
 
 
 class PublicItem(IsPublicMixin):
+    pass
+
+
+class TimestampedItem(TimeStampedMixin):
     pass
 
 

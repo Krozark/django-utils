@@ -7,7 +7,7 @@ from django.test import SimpleTestCase, TestCase
 from django.test.utils import isolate_apps
 from django.utils import translation
 
-from django_utils.models import ClassRegistryMixin, PermissionCacheMixin
+from django_utils.models import ClassRegistryMixin, PermissionCacheMixin, TimeStampedMixin
 
 from .models import (
     AbstractShape,
@@ -19,6 +19,7 @@ from .models import (
     SizedItem,
     SoftDeletableItem,
     Square,
+    TimestampedItem,
     UUIDItem,
     UUIDVersionedItem,
     VersionedItem,
@@ -68,20 +69,19 @@ class IsPublicMixinTests(TestCase):
         self.assertEqual(list(PublicItem.manager_public.all()), [public])
 
 
-class CreatedByMixinTests(TestCase):
-    def setUp(self):
-        self.user = get_user_model().objects.create_user(username="john")
+class TimeStampedMixinTests(TestCase):
+    def test_created_at_is_kept_and_updated_at_refreshed_on_save(self):
+        item = TimestampedItem.objects.create()
+        created_at, updated_at = item.created_at, item.updated_at
 
-    def test_get_or_create_for_user_is_idempotent(self):
-        first = OwnedItem.get_or_create_for_user(self.user)
-        second = OwnedItem.get_or_create_for_user(self.user)
+        item.save()
+        item.refresh_from_db()
 
-        self.assertEqual(first.pk, second.pk)
-        self.assertEqual(first.created_by, self.user)
+        self.assertEqual(item.created_at, created_at)
+        self.assertGreater(item.updated_at, updated_at)
 
     def test_created_at_display_uses_the_local_time_and_the_language(self):
-        item = OwnedItem.objects.create(created_by=self.user)
-        item.created_at = datetime(2026, 11, 7, 8, 30, tzinfo=UTC)
+        item = TimestampedItem(created_at=datetime(2026, 11, 7, 8, 30, tzinfo=UTC))
 
         with self.settings(TIME_ZONE="Asia/Tokyo"):
             with translation.override("fr"):
@@ -90,11 +90,35 @@ class CreatedByMixinTests(TestCase):
                 self.assertEqual(item.get_created_at_display(), "11/07/2026 5:30 p.m.")
 
     def test_created_at_display_format_can_be_customized(self):
-        item = OwnedItem(created_at=datetime(2026, 11, 7, 8, 30, tzinfo=UTC))
+        item = TimestampedItem(created_at=datetime(2026, 11, 7, 8, 30, tzinfo=UTC))
         item.created_at_display_format = "Y-m-d"
 
         with self.settings(TIME_ZONE="UTC"):
             self.assertEqual(item.get_created_at_display(), "2026-11-07")
+
+    def test_newest_first_by_default(self):
+        first = TimestampedItem.objects.create()
+        second = TimestampedItem.objects.create()
+
+        self.assertEqual(list(TimestampedItem.objects.all()), [second, first])
+
+
+class CreatedByMixinTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(username="john")
+
+    def test_is_time_stamped(self):
+        item = OwnedItem.objects.create(created_by=self.user)
+
+        self.assertIsInstance(item, TimeStampedMixin)
+        self.assertIsNotNone(item.created_at)
+
+    def test_get_or_create_for_user_is_idempotent(self):
+        first = OwnedItem.get_or_create_for_user(self.user)
+        second = OwnedItem.get_or_create_for_user(self.user)
+
+        self.assertEqual(first.pk, second.pk)
+        self.assertEqual(first.created_by, self.user)
 
 
 class SoftDeletionMixinTests(TestCase):
