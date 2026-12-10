@@ -28,7 +28,6 @@ class AbstractSubscriptionPlan(models.Model):
         related_name="%(app_label)s_%(class)s_related",
         help_text=_("Specific permissions granted to users with active subscriptions"),
     )
-    description = models.TextField(blank=True, null=True, help_text=_("Description of the plan"))
 
     class Meta:
         abstract = True

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `AbstractSubscriptionPlan` no longer has a `description` field: a free text of a plan cannot be translated and drifts
+  from what the plan grants. A project that wants one declares it on its own plan model (an existing table needs a
+  migration that drops the column, or one that keeps it by declaring the field again).
 - `CreatedByMixinSerializer.created_by` is a read-only `CharField` (it always served the username): it was declared as
   a `PrimaryKeyRelatedField`, which suggests that the key of the database is served. Contract tests that declare its
   class must say `serializers.CharField`.
